@@ -12,6 +12,8 @@ _m = _platform.machine().lower()
 _s = _platform.system().lower()
 if _s == "android":
     _bot_name = "prism-bot-android-arm64"
+elif _s == "windows":
+    _bot_name = "prism-bot-windows-amd64.exe"
 elif _s == "linux" and _m in ("aarch64", "arm64"):
     _bot_name = "prism-bot-linux-arm64"
 else:
