@@ -57,7 +57,7 @@ Flask Web 服务器
   ├── Bot 管理器 (bot_manager.py) → 子进程管理、串行执行
   └── WebSocket                 → 实时日志推送
 
-nemc-bot (Go 子进程)
+prism-bot (Go 子进程)
   ├── flowers-for-machines 协议库
   ├── /api/phoenix/login   → 获取 chainInfo
   ├── RakNet 连接          → Minecraft 基岩版
@@ -73,7 +73,7 @@ nemc-bot (Go 子进程)
 | `server_api.py` | Prism API 封装 |
 | `bot_manager.py` | Bot 子进程管理 |
 | `templates/index.html` | Web UI（单页应用） |
-| `nemc-bot-android-arm64` | Bot 可执行文件 |
+| `prism-bot-*` | Bot 可执行文件（按平台自动选择） |
 
 ## 依赖
 
