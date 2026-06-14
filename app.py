@@ -7,7 +7,16 @@ from bot_manager import BotManager
 
 app = Flask(__name__)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
-BOT_BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prism-bot-android-arm64")
+import platform as _platform
+_m = _platform.machine().lower()
+_s = _platform.system().lower()
+if _s == "android":
+    _bot_name = "prism-bot-android-arm64"
+elif _s == "linux" and _m in ("aarch64", "arm64"):
+    _bot_name = "prism-bot-linux-arm64"
+else:
+    _bot_name = "prism-bot-linux-amd64"
+BOT_BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), _bot_name)
 
 mgr = None
 task_running = False
