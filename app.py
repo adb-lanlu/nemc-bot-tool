@@ -7,7 +7,7 @@ from bot_manager import BotManager
 
 app = Flask(__name__)
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
-BOT_BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "nemc-bot-android-arm64")
+BOT_BIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prism-bot-android-arm64")
 
 mgr = None
 task_running = False
