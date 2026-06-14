@@ -1,0 +1,152 @@
+<!DOCTYPE html><html lang="zh"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Bot Tool</title>
+<style>
+:root{--bg:#0d0d0d;--card:#181818;--accent:#4fc3f7;--red:#ef5350;--green:#66bb6a;--text:#eee;--dim:#999;--input:#222;--border:#333;--warn:#ffa726}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh}
+.step{padding:20px 16px;max-width:480px;margin:0 auto}
+.s3{max-width:100%!important}.s4{max-width:100%!important;height:100dvh;display:flex;flex-direction:column;padding:0}
+.hidden{display:none!important}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#000;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+.step-title{font-size:20px;font-weight:700}.step-desc{font-size:14px;color:var(--dim)}
+input,select{background:var(--input);border:1px solid var(--border);border-radius:10px;padding:14px;color:var(--text);font-size:16px;width:100%}
+.btn{padding:16px;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;width:100%;text-align:center}
+.btn-go{background:var(--accent);color:#000}.btn-stop{background:var(--red);color:#fff}.btn-out{background:var(--border);color:var(--text)}
+.btn:active{opacity:.7}.btn:disabled{opacity:.3}
+.row{display:flex;gap:6px;margin-bottom:8px}.row>*{flex:1}
+label{font-size:13px;color:var(--dim)}.chip{font-size:14px;display:flex;align-items:center;gap:6px;margin:4px 0}.chip input{width:auto}
+.stat-row{display:flex;gap:8px;margin-bottom:12px}.stat{flex:1;background:var(--card);border-radius:10px;padding:14px;text-align:center}.stat-val{font-size:26px;font-weight:700}.stat-lbl{font-size:11px;color:var(--dim)}
+.search-log{background:var(--card);border-radius:10px;padding:10px;max-height:50vh;overflow-y:auto;font-size:12px;line-height:1.8}
+.sl-p{border-left:3px solid var(--green);padding-left:6px;margin:2px 0}.sl-f{border-left:3px solid var(--red);padding-left:6px;margin:2px 0}.sl-i{border-left:3px solid var(--accent);padding-left:6px;margin:2px 0}.sl-g{border-left:3px solid var(--dim);padding-left:6px;margin:2px 0;color:var(--dim)}
+.tab-bar{display:flex;gap:2px;overflow-x:auto;padding:4px 8px;background:var(--card);flex-shrink:0}
+.tab{padding:6px 12px;border-radius:8px 8px 0 0;font-size:11px;white-space:nowrap;background:var(--border);color:var(--dim)}.tab .t-code{font-size:13px;font-weight:600}.tab .t-info{font-size:10px;opacity:.7}
+.done-list{font-size:12px;padding:4px 12px;background:var(--card)}.done-item{padding:3px 6px;color:var(--dim);display:flex;gap:12px;border-bottom:1px solid #222}.done-item .d-code{font-weight:600;color:var(--text)}.done-item .d-info{color:var(--dim)}
+.inst-log{flex:1;overflow-y:auto;background:#000;padding:12px;font-size:13px;font-family:monospace;line-height:1.6;color:#aaa;word-break:break-all}
+</style></head><body>
+
+<div class="step" id="s1">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="step-num">1</div><div class="step-title">连接配置</div></div>
+  <div class="step-desc">填写 Prism 验证服务器的 Token 和地址</div>
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <label>Token</label><input id="token" value="adb//e740376252e38e02f6160e070dab96cd7b3fb1c6b981c86a">
+    <label>服务器地址</label><input id="authUrl" value="https://prism.adblanlu.qzz.io">
+    <button class="btn btn-go" onclick="go(2)">下一步 →</button>
+  </div>
+</div>
+
+<div class="step hidden" id="s2">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="step-num">2</div><div class="step-title">过滤配置</div></div>
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <label>排序</label><select id="sortType"><option value="0">综合</option><option value="1" selected>在线人数</option><option value="2">最新</option><option value="3">最受欢迎</option></select>
+    <div class="row"><div><label>点赞≥</label><input type="number" id="likesMin" value="0"></div><div><label>点赞≤</label><input type="number" id="likesMax" value="99999999"></div></div>
+    <div class="row"><div><label>人数≥</label><input type="number" id="playersMin" value="1"></div><div><label>人数≤</label><input type="number" id="playersMax" value="40"></div></div>
+    <label>最低等级≤</label><input type="number" id="minLevelMax" value="3" max="1000">
+    <div class="row"><div><label>服主包含</label><input id="ownerInclude"></div><div><label>服主排除</label><input id="ownerExclude"></div></div>
+    <div class="chip"><input type="checkbox" id="noPassword"><label>只显示无密码</label></div>
+    <div class="chip"><input type="checkbox" id="verifyOwner"><label>校验服主在线</label></div>
+    <label>自动发送</label><input id="autoMsg" placeholder="留空不发送">
+    <div class="row"><button class="btn btn-out" onclick="go(1)">← 返回</button><button class="btn btn-go" onclick="start()">开始投放</button></div>
+  </div>
+</div>
+
+<div class="step hidden s3" id="s3">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div class="step-num" style="background:var(--warn)">3</div><div class="step-title">搜索中</div></div>
+  <div class="stat-row"><div class="stat"><div class="stat-val" id="stFound">0</div><div class="stat-lbl">匹配服务器</div></div></div>
+  <div class="search-log" id="sLog"></div>
+  <div style="margin-top:12px"><button class="btn btn-stop" onclick="stopAll()">停止</button></div>
+</div>
+
+<div class="step hidden s4" id="s4">
+  <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card);font-size:12px">
+    <b id="instName" style="font-size:14px">-</b>
+    <span style="color:var(--dim);font-size:11px" id="instCode"></span>
+    <span style="color:var(--dim);font-size:10px" id="instInfo"></span>
+    <span style="padding:2px 8px;border-radius:10px;font-size:10px;background:var(--accent);color:#000;margin-left:auto" id="instSt">等待</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:2px;background:var(--card)">
+    <div class="tab-bar" id="tabBar" style="flex:1"><div style="font-size:11px;color:var(--dim);padding:8px">队列空</div></div>
+    <button onclick="addCustom()" title="添加服务器" style="flex-shrink:0;border:none;background:var(--accent);color:#000;width:28px;height:28px;border-radius:6px;font-size:18px;font-weight:700;cursor:pointer;margin-right:4px">+</button>
+  </div>
+  <details style="font-size:11px;color:var(--dim);background:var(--card);padding:2px 8px;border-bottom:1px solid var(--border)">
+    <summary>已完成 (<span id="hCount">0</span>)</summary>
+    <div class="done-list" id="doneList"></div>
+  </details>
+  <div class="inst-log" id="instLog"></div>
+  <div style="display:flex;gap:6px;padding:8px 12px;background:var(--card)">
+    <input id="instCmd" placeholder="消息或 /命令" style="flex:1;background:var(--input);border:1px solid var(--border);border-radius:8px;padding:12px;color:var(--text);font-size:15px">
+    <button onclick="sendCurrent()" style="padding:12px 20px;background:var(--accent);color:#000;border:none;border-radius:8px;font-size:14px;font-weight:600">发</button>
+    <button onclick="stopCurrent()" style="padding:12px 20px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:14px">停</button>
+  </div>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+var sock=io(),currentBid="",qd={},dc=0;
+
+function go(n){
+  var steps=document.querySelectorAll(".step");
+  for(var i=0;i<steps.length;i++)steps[i].classList.add("hidden");
+  document.getElementById("s"+n).classList.remove("hidden");
+}
+function start(){go(3);document.getElementById("sLog").innerHTML="";document.getElementById("instLog").innerHTML="";document.getElementById("doneList").innerHTML="";document.getElementById("hCount").textContent="0";qd={};dc=0;rTabs();
+  var cfg={sort_type:+document.getElementById("sortType").value,likes_min:+document.getElementById("likesMin").value||null,likes_max:+document.getElementById("likesMax").value||null,players_min:+document.getElementById("playersMin").value||null,players_max:+document.getElementById("playersMax").value||null,min_level_max:+document.getElementById("minLevelMax").value||null,owner_include:document.getElementById("ownerInclude").value||null,owner_exclude:document.getElementById("ownerExclude").value||null,no_password:document.getElementById("noPassword").checked,verify_owner_online:document.getElementById("verifyOwner").checked};
+  fetch("/api/task/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:document.getElementById("token").value.trim(),auth_url:document.getElementById("authUrl").value.trim(),config:cfg,auto_msg:document.getElementById("autoMsg").value.trim()||null})})}
+function stopAll(){fetch("/api/task/stop",{method:"POST"})}
+function stopCurrent(){if(currentBid)fetch("/api/bot/"+currentBid+"/stop",{method:"POST"})}
+function sendCurrent(){var i=document.getElementById("instCmd"),t=i.value.trim();if(!t||!currentBid)return;fetch("/api/bot/"+currentBid+"/command",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})}).then(function(){i.value=""})}
+
+sock.on("progress",function(d){addS("i",d.msg)});
+sock.on("search_done",function(){addS("g","搜索完成，等待实例...")});
+sock.on("back_to_search",function(){go(3)});
+
+sock.on("queue_add",function(d){
+  document.getElementById("stFound").textContent=d.found;
+  qd[d.id]={c:d.code,n:d.name,o:d.owner,l:d.likes,p:d.players,s:d.seq||0};rTabs();
+});
+
+sock.on("instance_start",function(d){
+  go(4);currentBid=d.id;
+  document.getElementById("instLog").innerHTML="";
+  document.getElementById("instName").textContent=d.name||d.code;
+  document.getElementById("instCode").textContent=d.code;
+  document.getElementById("instInfo").textContent="赞:"+(d.likes||"?")+" 人:"+(d.players||"?")+" 主:"+(d.owner||"?");
+  document.getElementById("instSt").textContent="运行中";document.getElementById("instSt").style.background="var(--accent)";
+  delete qd[d.id];rTabs();
+});
+
+sock.on("instance_done",function(d){
+  dc++;document.getElementById("hCount").textContent=dc;
+  document.getElementById("instSt").textContent="已结束";document.getElementById("instSt").style.background="var(--dim)";
+  var cd=document.getElementById("instCode").textContent,inf=document.getElementById("instInfo").textContent;
+  document.getElementById("doneList").insertAdjacentHTML("beforeend",'<div class="done-item"><span class="d-code">'+esc(cd)+'</span><span class="d-info">'+esc(inf)+'</span></div>');
+});
+
+function colorize(msg){
+  var s=esc(msg);
+  if(s.indexOf('[-]')>=0||s.indexOf('踢出')>=0||s.indexOf('失败')>=0) return '<span style=color:#ef5350>'+s+'</span>';
+  if(s.indexOf('[+]')>=0||s.indexOf('进入')>=0||s.indexOf('成功')>=0) return '<span style=color:#66bb6a>'+s+'</span>';
+  if(s.indexOf('[OP]')>=0) return '<span style=color:#ffd54f;font-weight:bold>'+s+'</span>';
+  if(s.indexOf('[加入]')>=0) return '<span style=color:#81c784>'+s+'</span>';
+  if(s.indexOf('[CMD]')>=0) return '<span style=color:#4fc3f7>'+s+'</span>';
+  if(s.indexOf('在线玩家')>=0||s.indexOf('===')>=0) return '<span style=color:#ce93d8>'+s+'</span>';
+  if(s.indexOf('[*]')>=0) return '<span style=color:#90a4ae>'+s+'</span>';
+  if(s.indexOf('[退出]')>=0) return '<span style=color:#78909c>'+s+'</span>';
+  return '<span>'+s+'</span>';
+}
+sock.on("bot_log",function(d){var el=document.getElementById("instLog");if(!el)return;el.innerHTML+='<div>'+colorize(d.msg)+'</div>';el.scrollTop=el.scrollHeight});
+sock.on("bot_status",function(d){var st=document.getElementById("instSt"),m={running:"运行中",failed:"失败",stopped:"已停"};if(st){st.textContent=m[d.status]||d.status;st.style.background=d.status=="running"?"var(--accent)":"var(--dim)"}});
+sock.on("all_done",function(){addS("g","全部完成")});
+
+function rTabs(){var k=Object.keys(qd),bar=document.getElementById("tabBar");if(!bar)return;if(k.length===0){bar.innerHTML='<div style="font-size:11px;color:var(--dim);padding:8px">队列空</div>';return}
+k.sort(function(a,b){return(qd[a].s||0)-(qd[b].s||0)});
+bar.innerHTML=k.map(function(id){var q=qd[id];return'<div class="tab" style="display:flex;align-items:center;gap:4px"><div><div class="t-code">'+esc(q.c)+'</div><div class="t-info">赞:'+(q.l||"?")+' 人:'+(q.p||"?")+' 主:'+(q.o||"?")+'</div></div><button onclick="removeTab(\''+id+'\')" style="border:none;background:none;color:var(--red);font-size:14px;cursor:pointer;padding:0 2px" title="取消">×</button></div>'}).join("")}
+function addCustom(){
+  var code=prompt("输入要添加的服务器号:");if(!code||!/^\d+$/.test(code))return;
+  fetch("/api/queue/add",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:code})}).then(function(r){return r.json()}).then(function(d){
+    if(d.ok)addProgress("已添加: "+code);else addProgress("添加失败: "+(d.error||""))
+  })}
+function removeTab(id){fetch("/api/queue/remove",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:id})});delete qd[id];rTabs()}
+function addS(c,m){var el=document.getElementById("sLog");if(!el)return;el.innerHTML+='<div class="sl-'+c+'">'+esc(m)+'</div>';el.scrollTop=el.scrollHeight}
+function esc(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+</script></body></html>

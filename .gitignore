@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+*.zip
+nemc-bot-android-arm64
+nemc-bot-linux-amd64
